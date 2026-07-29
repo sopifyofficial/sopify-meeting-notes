@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOPify — AI Meeting Notes → Action Plan</title>
+  <meta name="description" content="Paste your raw meeting notes or transcript. Our AI pulls out the summary, key decisions, action items with owners, and open questions. Ready in 60 seconds." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="AI Meeting Notes → Action Plan — SOPify" />
+  <meta property="og:description" content="Turn meeting notes into an action plan. Paste your notes → get a summary, decisions, action items with owners, and open questions in 60 seconds." />
+  <meta property="og:image" content="https://sopify-meeting-notes.vercel.app/og-image.png" />
+  <meta property="og:url" content="https://sopify-meeting-notes.vercel.app" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AI Meeting Notes → Action Plan — SOPify" />
+  <meta name="twitter:description" content="Turn meeting notes into an action plan. Paste your notes → get a summary, decisions, action items with owners, and open questions in 60 seconds." />
+  <meta name="twitter:image" content="https://sopify-meeting-notes.vercel.app/og-image.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #1a2e4a;
+      --navy-mid: #223658;
+      --navy-light: #2c4470;
+      --blue: #4a9eff;
+      --blue-dim: #2e6cbf;
+      --blue-glow: rgba(74, 158, 255, 0.15);
+      --white: #ffffff;
+      --off-white: #e8edf4;
+      --muted: #7a92b0;
+      --border: rgba(74, 158, 255, 0.2);
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius: 10px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.3);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--navy);
+      color: var(--white);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ─── LICENSE GATE ─── */
+    #license-gate {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 18, 30, 0.97);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    #license-gate.hidden { display: none; }
+
+    .gate-card {
+      background: var(--navy-mid);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 48px 40px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: var(--shadow), 0 0 60px rgba(74, 158, 255, 0.08);
+      text-align: center;
+    }
+
+    .gate-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .gate-logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--blue), var(--blue-dim));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .gate-logo-text {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: -0.3px;
+    }
+
+    .gate-card h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .gate-card p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+
+    .gate-input {
+      width: 100%;
+      background: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      color: var(--white);
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      letter-spacing: 0.5px;
+      outline: none;
+      transition: border-color 0.2s;
+      margin-bottom: 14px;
+    }
+
+    .gate-input:focus { border-color: var(--blue); }
+    .gate-input::placeholder { color: var(--muted); }
+
+    .gate-error {
+      color: var(--red);
+      font-size: 13px;
+      margin-bottom: 14px;
+      min-height: 18px;
+      text-align: left;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--blue);
+      color: var(--white);
+      border: none;
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-primary:hover { background: #5ba8ff; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { background: var(--navy-light); cursor: not-allowed; color: var(--muted); }
+
+    .gate-footer {
+      margin-top: 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .gate-footer a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    .gate-footer a:hover { text-decoration: underline; }
+
+    /* ─── MAIN APP ─── */
+    #app { display: none; flex-direction: column; min-height: 100vh; }
+    #app.visible { display: flex; }
+
+    /* ─── HEADER ─── */
+    header {
+      background: var(--navy-mid);
+      border-bottom: 1px solid var(--border);
+      padding: 0 40px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, var(--blue), var(--blue-dim));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .logo-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: -0.2px;
+    }
+
+    .logo-badge {
+      font-size: 10px;
+      background: var(--blue-glow);
+      color: var(--blue);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .deactivate-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: color 0.2s;
+    }
+
+    .deactivate-btn:hover { color: var(--red); }
+
+    /* ─── MAIN CONTENT ─── */
+    main {
+      flex: 1;
+      padding: 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 span { color: var(--blue); }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* ─── INPUT PANEL ─── */
+    .input-panel {
+      background: var(--navy-mid);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px;
+      margin-bottom: 32px;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 8px; }
+
+    .field-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--off-white);
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    .field-group label .req { color: var(--blue); margin-left: 2px; }
+
+    textarea, input[type="email"] {
+      background: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      padding: 14px 16px;
+      outline: none;
+      transition: border-color 0.2s;
+      resize: none;
+    }
+
+    textarea:focus, input[type="email"]:focus { border-color: var(--blue); }
+    textarea::placeholder, input[type="email"]::placeholder { color: var(--muted); }
+
+    textarea { height: 260px; line-height: 1.7; }
+
+    .bottom-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: end;
+    }
+
+    input[type="email"] { width: 100%; }
+
+    .btn-optimize {
+      background: linear-gradient(135deg, var(--blue), var(--blue-dim));
+      color: var(--white);
+      border: none;
+      border-radius: var(--radius);
+      padding: 14px 32px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 0.2s, transform 0.1s;
+      box-shadow: 0 4px 16px rgba(74, 158, 255, 0.3);
+    }
+
+    .btn-optimize:hover { opacity: 0.9; }
+    .btn-optimize:active { transform: scale(0.98); }
+    .btn-optimize:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ─── SPINNER ─── */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-state {
+      text-align: center;
+      padding: 48px;
+      display: none;
+    }
+
+    .loading-state.active { display: block; }
+
+    .loading-spinner-large {
+      width: 44px;
+      height: 44px;
+      border: 3px solid var(--border);
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    .loading-state p {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .loading-state strong { color: var(--white); }
+
+    /* ─── OUTPUT ─── */
+    #output-area { display: none; }
+    #output-area.visible { display: block; }
+
+    .output-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .output-card {
+      background: var(--navy-mid);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .output-card.full-width { grid-column: 1 / -1; }
+
+    .output-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(0,0,0,0.15);
+    }
+
+    .output-card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--off-white);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-copy {
+      background: var(--blue-glow);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-copy:hover { background: rgba(74, 158, 255, 0.25); }
+    .btn-copy.copied { color: var(--green); border-color: rgba(34, 197, 94, 0.3); background: rgba(34, 197, 94, 0.1); }
+
+    .output-card-body {
+      padding: 20px;
+    }
+
+    .output-card-body pre {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      line-height: 1.75;
+      color: var(--off-white);
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    /* ATS Score card */
+    .ats-score-display {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 16px;
+    }
+
+    .ats-badge {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 1;
+      min-width: 90px;
+    }
+
+    .ats-badge.green { color: var(--green); }
+    .ats-badge.amber { color: var(--amber); }
+    .ats-badge.red { color: var(--red); }
+
+    .ats-bar-wrap {
+      flex: 1;
+    }
+
+    .ats-bar-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .ats-bar-track {
+      background: rgba(255,255,255,0.08);
+      border-radius: 100px;
+      height: 8px;
+      overflow: hidden;
+    }
+
+    .ats-bar-fill {
+      height: 100%;
+      border-radius: 100px;
+      transition: width 1s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .ats-bar-fill.green { background: linear-gradient(90deg, #16a34a, var(--green)); }
+    .ats-bar-fill.amber { background: linear-gradient(90deg, #d97706, var(--amber)); }
+    .ats-bar-fill.red { background: linear-gradient(90deg, #dc2626, var(--red)); }
+
+    .ats-explanation {
+      font-size: 14px;
+      color: var(--off-white);
+      line-height: 1.7;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    footer strong { color: var(--blue); }
+
+    /* ─── VALIDATION TOAST ─── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--red);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: transform 0.3s;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 768px) {
+      header { padding: 0 20px; }
+      main { padding: 24px 20px; }
+      .hero h1 { font-size: 26px; }
+      .input-grid { grid-template-columns: 1fr; }
+      .output-grid { grid-template-columns: 1fr; }
+      .output-card.full-width { grid-column: 1; }
+      .bottom-row { grid-template-columns: 1fr; }
+      .btn-optimize { width: 100%; justify-content: center; }
+    }
+
+    /* ═══════════════ PREMIUM POLISH LAYER ═══════════════ */
+    :root {
+      --shadow-lg: 0 8px 40px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.3);
+      --shadow-card: 0 1px 0 rgba(255,255,255,0.04) inset, 0 8px 30px rgba(0,0,0,0.35);
+      --glow: 0 0 0 1px rgba(74,158,255,0.08), 0 0 40px rgba(74,158,255,0.06);
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse 900px 500px at 15% -10%, rgba(74,158,255,0.10), transparent 60%),
+        radial-gradient(ellipse 700px 500px at 100% 10%, rgba(15,110,86,0.08), transparent 60%),
+        var(--navy);
+      background-attachment: fixed;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 64px 64px;
+      -webkit-mask-image: radial-gradient(ellipse 1000px 600px at 50% 0%, black, transparent 70%);
+      mask-image: radial-gradient(ellipse 1000px 600px at 50% 0%, black, transparent 70%);
+      z-index: 0;
+    }
+
+    header, main, footer, #license-gate { position: relative; z-index: 1; }
+
+    header {
+      backdrop-filter: blur(10px);
+      background: rgba(34, 54, 88, 0.75);
+      box-shadow: 0 1px 0 rgba(255,255,255,0.04), 0 8px 24px rgba(0,0,0,0.25);
+    }
+
+    .gate-card, .input-panel, .output-card {
+      box-shadow: var(--shadow-card), var(--glow);
+      border-color: rgba(74,158,255,0.16);
+      position: relative;
+    }
+
+    .gate-card::before, .input-panel::before, .output-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 16px; right: 16px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+    }
+
+    .output-card {
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .output-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(74,158,255,0.32);
+      box-shadow: var(--shadow-card), 0 0 0 1px rgba(74,158,255,0.14), 0 16px 40px rgba(0,0,0,0.4);
+    }
+
+    .btn-primary, .btn-optimize {
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(74,158,255,0.35), 0 1px 0 rgba(255,255,255,0.25) inset;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
+    }
+    .btn-primary:hover, .btn-optimize:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 28px rgba(74,158,255,0.45), 0 1px 0 rgba(255,255,255,0.3) inset;
+    }
+    .btn-primary:active, .btn-optimize:active { transform: translateY(0) scale(0.98); }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      color: var(--blue);
+      background: var(--blue-glow);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 100px;
+      margin-bottom: 18px;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 8px var(--blue);
+    }
+
+    .hero h1 {
+      font-size: 42px;
+      letter-spacing: -1px;
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--blue), #7fc4ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-icon, .gate-logo-icon {
+      box-shadow: 0 4px 14px rgba(74,158,255,0.4), 0 1px 0 rgba(255,255,255,0.3) inset;
+    }
+
+    /* ─── Progress bar ─── */
+    .progress-wrap { max-width: 420px; margin: 0 auto 20px; }
+    .progress-track {
+      height: 8px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 100px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 100px;
+      background: linear-gradient(90deg, var(--blue-dim), var(--blue), #8fd0ff);
+      background-size: 200% 100%;
+      animation: shimmer 1.6s linear infinite;
+      box-shadow: 0 0 12px rgba(74,158,255,0.6);
+    }
+    @keyframes shimmer { 0% { background-position: 0% 0; } 100% { background-position: -200% 0; } }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    #progress-pct { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: var(--blue); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .progress-fill { animation: none; }
+    }
+
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 28px; }
+    }
+
+  </style>
+</head>
+<body>
+
+<!-- AUTH GATE: login / register -->
+<div id="license-gate">
+  <div class="gate-card" id="login-card">
+    <div class="gate-logo">
+      <div class="gate-logo-icon">✦</div>
+      <span class="gate-logo-text">SOPify</span>
+    </div>
+    <h2 id="auth-heading">Log in to your account</h2>
+    <p id="auth-sub">Access your AI Meeting Notes → Action Plan tool.</p>
+
+    <input type="text" id="reg-username" class="gate-input" placeholder="Username" autocomplete="off" style="display:none;" />
+    <input type="email" id="auth-email" class="gate-input" placeholder="Email address" autocomplete="email" />
+    <input type="password" id="auth-password" class="gate-input" placeholder="Password" autocomplete="current-password" />
+
+    <div class="gate-error" id="gate-error"></div>
+    <button class="btn-primary" id="auth-btn" onclick="submitAuth()">Log In</button>
+
+    <div class="gate-footer">
+      <span id="auth-toggle-text">Don't have an account?</span>
+      <a href="#" id="auth-toggle-link" onclick="toggleAuthMode(event)">Create one →</a>
+    </div>
+  </div>
+
+  <!-- ACTIVATION: shown after login if this tool isn't activated yet -->
+  <div class="gate-card" id="activate-card" style="display:none;">
+    <div class="gate-logo">
+      <div class="gate-logo-icon">✦</div>
+      <span class="gate-logo-text">SOPify</span>
+    </div>
+    <h2>Activate this tool</h2>
+    <p>Enter the license key you received from Gumroad after purchase to unlock the AI Meeting Notes tool, including your 20 free uses.</p>
+    <input
+      type="text"
+      id="activate-license-input"
+      class="gate-input"
+      placeholder="XXXX-XXXX-XXXX-XXXX"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <div class="gate-error" id="activate-error"></div>
+    <button class="btn-primary" id="activate-btn" onclick="submitActivation()">Activate License</button>
+    <div class="gate-footer">
+      Don't have a license?
+      <a href="https://sopifyoffice.gumroad.com/l/meeting-notes" target="_blank" rel="noopener">Get one on Gumroad →</a>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <header>
+    <a class="logo" href="#">
+      <div class="logo-icon">✦</div>
+      <span class="logo-name">SOPify</span>
+      <span class="logo-badge">AI</span>
+    </a>
+    <div class="header-right">
+      <button class="deactivate-btn" onclick="logOut()">Log out</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="hero-eyebrow">AI-POWERED MEETING FOLLOW-UP</div>
+      <h1>Turn meeting notes into an <span>action plan</span></h1>
+      <p>Paste your raw notes or transcript. We'll pull out the summary, decisions, action items with owners, and open questions → in seconds!</p>
+    </div>
+
+    <div class="input-panel">
+      <div class="input-grid">
+        <div class="field-group">
+          <label>Meeting Notes / Transcript <span class="req">*</span></label>
+          <textarea id="notes-input" placeholder="Paste your raw meeting notes, transcript, or even messy bullet points here…"></textarea>
+        </div>
+        <div class="field-group">
+          <label>Context (optional)</label>
+          <textarea id="context-input" placeholder="Meeting type, attendees, project name — anything that helps us assign owners correctly."></textarea>
+        </div>
+      </div>
+      <div class="bottom-row">
+        <div class="field-group">
+          <label>Your Email <span class="req">*</span></label>
+          <input type="email" id="email-input" placeholder="you@example.com" />
+        </div>
+        <button class="btn-optimize" id="optimize-btn" onclick="runGenerate()">
+          <span id="btn-text">Generate Action Plan</span>
+          <div id="btn-spinner" class="spinner" style="display:none;"></div>
+        </button>
+      </div>
+    </div>
+
+    <!-- LOADING -->
+    <div class="loading-state" id="loading-state">
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-bar-fill"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="progress-label">Getting started...</span>
+          <span id="progress-pct">0%</span>
+        </div>
+      </div>
+      <p><strong>Reading through your notes...</strong></p>
+      <p>Pulling out decisions, action items, and open questions.</p>
+    </div>
+
+    <!-- OUTPUT -->
+    <div id="output-area">
+    <div id="feedback-bar" style="display:flex;align-items:center;gap:10px;margin-bottom:16px;padding:12px 16px;background:var(--navy-mid);border:1px solid var(--navy-light);border-radius:10px;font-size:14px;color:var(--muted);flex-wrap:wrap;">
+      <span id="feedback-text">Was this helpful?</span>
+      <button onclick="submitFeedback('up')" style="background:none;border:1px solid var(--navy-light);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:16px;">👍</button>
+      <button onclick="submitFeedback('down')" style="background:none;border:1px solid var(--navy-light);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:16px;">👎</button>
+    </div>
+
+      <div class="output-grid">
+        <!-- Summary -->
+        <div class="output-card full-width">
+          <div class="output-card-header">
+            <span class="output-card-title">Meeting Summary</span>
+            <button class="btn-copy" onclick="copySection('summary-text', this)">Copy</button>
+          </div>
+          <div class="output-card-body">
+            <p id="summary-text" style="color:var(--muted);line-height:1.7;"></p>
+          </div>
+        </div>
+
+        <!-- Decisions -->
+        <div class="output-card">
+          <div class="output-card-header">
+            <span class="output-card-title">Key Decisions</span>
+            <button class="btn-copy" onclick="copySection('decisions-text', this)">Copy</button>
+          </div>
+          <div class="output-card-body">
+            <pre id="decisions-text"></pre>
+          </div>
+        </div>
+
+        <!-- Open Questions -->
+        <div class="output-card">
+          <div class="output-card-header">
+            <span class="output-card-title">Open Questions & Follow-ups</span>
+            <button class="btn-copy" onclick="copySection('questions-text', this)">Copy</button>
+          </div>
+          <div class="output-card-body">
+            <pre id="questions-text"></pre>
+          </div>
+        </div>
+
+        <!-- Action Items -->
+        <div class="output-card full-width">
+          <div class="output-card-header">
+            <span class="output-card-title">Action Items</span>
+            <button class="btn-copy" onclick="copySection('actions-text', this)">Copy</button>
+          </div>
+          <div class="output-card-body">
+            <pre id="actions-text"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Powered by <strong>SOPify</strong> → AI-driven business tools
+  </footer>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ─── Progress Bar ────────────────────────────────────────
+  let progressAnimId = null;
+  const PROGRESS_STAGES = ["Reading through your notes...", "Identifying key decisions...", "Assigning action items...", "Flagging open questions...", "Finalizing your action plan..."];
+  const PROGRESS_ESTIMATE_MS = 8500;
+
+  function startProgressAnimation() {
+    const fill = document.getElementById('progress-bar-fill');
+    const label = document.getElementById('progress-label');
+    const pct = document.getElementById('progress-pct');
+    if (!fill) return;
+    fill.style.transition = 'none';
+    fill.style.width = '0%';
+    label.textContent = PROGRESS_STAGES[0];
+    pct.textContent = '0%';
+
+    const startTime = performance.now();
+    const tau = PROGRESS_ESTIMATE_MS / 2.3;
+    let stageIdx = 0;
+
+    function tick(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(90, 90 * (1 - Math.exp(-elapsed / tau)));
+      fill.style.width = progress + '%';
+      pct.textContent = Math.round(progress) + '%';
+      const newStageIdx = Math.min(PROGRESS_STAGES.length - 1, Math.floor((progress / 90) * PROGRESS_STAGES.length));
+      if (newStageIdx !== stageIdx) { stageIdx = newStageIdx; label.textContent = PROGRESS_STAGES[stageIdx]; }
+      progressAnimId = requestAnimationFrame(tick);
+    }
+    progressAnimId = requestAnimationFrame(tick);
+  }
+
+  function finishProgressAnimation() {
+    if (progressAnimId) { cancelAnimationFrame(progressAnimId); progressAnimId = null; }
+    const fill = document.getElementById('progress-bar-fill');
+    const label = document.getElementById('progress-label');
+    const pct = document.getElementById('progress-pct');
+    if (!fill) return;
+    fill.style.transition = 'width 0.4s ease-out';
+    fill.style.width = '100%';
+    pct.textContent = '100%';
+    label.textContent = 'Done!';
+  }
+
+  // ─── Init ───────────────────────────────────────────────
+  const SESSION_KEY = 'sopify_session_token';
+  let isRegisterMode = false;
+  let toolActivated = false;
+
+  (function init() {
+    const token = localStorage.getItem(SESSION_KEY);
+    if (token) {
+      verifySessionAndEnter(token);
+      return;
+    }
+    document.getElementById('license-gate').classList.remove('hidden');
+  })();
+
+  ['auth-email', 'auth-password', 'reg-username'].forEach(id => {
+    document.getElementById(id).addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') submitAuth();
+    });
+  });
+  document.getElementById('activate-license-input').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') submitActivation();
+  });
+
+  function toggleAuthMode(e) {
+    if (e) e.preventDefault();
+    isRegisterMode = !isRegisterMode;
+    document.getElementById('reg-username').style.display = isRegisterMode ? 'block' : 'none';
+    document.getElementById('auth-heading').textContent = isRegisterMode ? 'Create your account' : 'Log in to your account';
+    document.getElementById('auth-btn').textContent = isRegisterMode ? 'Create Account' : 'Log In';
+    document.getElementById('auth-toggle-text').textContent = isRegisterMode ? 'Already have an account?' : "Don't have an account?";
+    document.getElementById('auth-toggle-link').textContent = isRegisterMode ? 'Log in →' : 'Create one →';
+    document.getElementById('gate-error').textContent = '';
+  }
+
+  async function submitAuth() {
+    const email = document.getElementById('auth-email').value.trim();
+    const password = document.getElementById('auth-password').value;
+    const username = document.getElementById('reg-username').value.trim();
+    const errorEl = document.getElementById('gate-error');
+    const btn = document.getElementById('auth-btn');
+    errorEl.textContent = '';
+
+    if (!email || !password) { errorEl.textContent = 'Email and password are required.'; return; }
+    if (isRegisterMode && !username) { errorEl.textContent = 'Please choose a username.'; return; }
+
+    btn.disabled = true;
+    btn.textContent = isRegisterMode ? 'Creating account...' : 'Logging in...';
+
+    try {
+      const endpoint = isRegisterMode ? '/api/auth-register' : '/api/auth-login';
+      const body = isRegisterMode ? { email, username, password } : { email, password };
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (data.success) {
+        localStorage.setItem(SESSION_KEY, data.token);
+        verifySessionAndEnter(data.token);
+      } else {
+        errorEl.textContent = data.message || 'Something went wrong. Please try again.';
+        btn.disabled = false;
+        btn.textContent = isRegisterMode ? 'Create Account' : 'Log In';
+      }
+    } catch (err) {
+      errorEl.textContent = 'Connection error. Please try again.';
+      btn.disabled = false;
+      btn.textContent = isRegisterMode ? 'Create Account' : 'Log In';
+    }
+  }
+
+  async function verifySessionAndEnter(token) {
+    try {
+      const res = await fetch('/api/auth-verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token })
+      });
+      const data = await res.json();
+      if (!data.success) {
+        localStorage.removeItem(SESSION_KEY);
+        document.getElementById('license-gate').classList.remove('hidden');
+        return;
+      }
+      toolActivated = data.access.activated;
+      if (!toolActivated) {
+        document.getElementById('login-card').style.display = 'none';
+        document.getElementById('activate-card').style.display = 'block';
+        document.getElementById('license-gate').classList.remove('hidden');
+        return;
+      }
+      showApp();
+    } catch (e) {
+      document.getElementById('license-gate').classList.remove('hidden');
+    }
+  }
+
+  async function submitActivation() {
+    const key = document.getElementById('activate-license-input').value.trim();
+    const errorEl = document.getElementById('activate-error');
+    const btn = document.getElementById('activate-btn');
+    errorEl.textContent = '';
+    if (!key) { errorEl.textContent = 'Please enter your license key.'; return; }
+    btn.disabled = true;
+    btn.textContent = 'Activating...';
+    try {
+      const token = localStorage.getItem(SESSION_KEY);
+      const res = await fetch('/api/tool-activate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, licenseKey: key })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showApp();
+      } else {
+        errorEl.textContent = data.message || 'Invalid license key. Please check and try again.';
+        btn.disabled = false;
+        btn.textContent = 'Activate License';
+      }
+    } catch (e) {
+      errorEl.textContent = 'Connection error. Please try again.';
+      btn.disabled = false;
+      btn.textContent = 'Activate License';
+    }
+  }
+
+  function showApp() {
+    updateUsageBadge();
+    checkCreditsOnLoad();
+    document.getElementById('license-gate').classList.add('hidden');
+    const app = document.getElementById('app');
+    app.classList.add('visible');
+  }
+
+  function logOut() {
+    if (!confirm('Log out of your SOPify account on this device?')) return;
+    localStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(CREDITS_KEY_SS);
+    document.getElementById('app').classList.remove('visible');
+    document.getElementById('activate-card').style.display = 'none';
+    document.getElementById('login-card').style.display = 'block';
+    document.getElementById('license-gate').classList.remove('hidden');
+    document.getElementById('auth-email').value = '';
+    document.getElementById('auth-password').value = '';
+    document.getElementById('gate-error').textContent = '';
+  }
+
+  // ─── Optimize ────────────────────────────────────────────
+  async function runGenerate() {
+    const notes = document.getElementById('notes-input').value.trim();
+    const context = document.getElementById('context-input').value.trim();
+    const email = document.getElementById('email-input').value.trim();
+
+    if (!notes) { showToast('Please paste your meeting notes.'); return; }
+    if (!email) { showToast('Please enter your email address.'); return; }
+    if (!isValidEmail(email)) { showToast('Please enter a valid email address.'); return; }
+
+    const token = localStorage.getItem(SESSION_KEY);
+    if (!token) { showToast('Please log in again.'); return; }
+
+    setLoadingState(true);
+
+    try {
+      const res = await fetch('/api/generate-action-plan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, notes, context, email })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        if (res.status === 401) { logOut(); throw new Error('Session expired. Please log in again.'); }
+        if (data.notActivated) {
+          document.getElementById('login-card').style.display = 'none';
+          document.getElementById('activate-card').style.display = 'block';
+          document.getElementById('license-gate').classList.remove('hidden');
+          document.getElementById('app').classList.remove('visible');
+          throw new Error(data.error || 'Please activate your license first.');
+        }
+        if (data.outOfCredits) { showUpgradeModal(); throw new Error(data.error || 'Out of credits.'); }
+        throw new Error(data.error || 'Generation failed. Please try again.');
+      }
+
+      localStorage.setItem(CREDITS_KEY_SS, String(data.creditsRemaining));
+      localStorage.setItem(FREE_LEFT_KEY_SS, String(data.freeUsesLeft));
+      updateUsageBadge();
+      parseAndRender(data.result);
+
+    } catch (err) {
+      showToast(err.message || 'Something went wrong. Please try again.');
+    } finally {
+      setLoadingState(false);
+    }
+  }
+
+  function setLoadingState(loading) {
+    const btn = document.getElementById('optimize-btn');
+    const btnText = document.getElementById('btn-text');
+    const btnSpinner = document.getElementById('btn-spinner');
+    const loadingState = document.getElementById('loading-state');
+    const outputArea = document.getElementById('output-area');
+
+    btn.disabled = loading;
+    btnText.textContent = loading ? 'Generating…' : 'Generate Action Plan';
+    btnSpinner.style.display = loading ? 'block' : 'none';
+    loadingState.classList.toggle('active', loading);
+
+    if (loading) { outputArea.classList.remove('visible'); startProgressAnimation(); }
+    else { finishProgressAnimation(); }
+  }
+
+  function parseAndRender(text) {
+    const sections = {
+      summary: extract(text, '===SUMMARY===', '===DECISIONS==='),
+      decisions: extract(text, '===DECISIONS===', '===ACTION_ITEMS==='),
+      actions: extract(text, '===ACTION_ITEMS===', '===OPEN_QUESTIONS==='),
+      questions: extractToEnd(text, '===OPEN_QUESTIONS===')
+    };
+
+    document.getElementById('summary-text').textContent = sections.summary.trim();
+    document.getElementById('decisions-text').textContent = sections.decisions.trim();
+    document.getElementById('actions-text').textContent = sections.actions.trim();
+    document.getElementById('questions-text').textContent = sections.questions.trim();
+
+    resetFeedbackBar();
+    document.getElementById('output-area').classList.add('visible');
+    document.getElementById('output-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function extract(text, startDelim, endDelim) {
+    const start = text.indexOf(startDelim);
+    const end = text.indexOf(endDelim);
+    if (start === -1) return '';
+    const from = start + startDelim.length;
+    return end === -1 ? text.slice(from) : text.slice(from, end);
+  }
+
+  function extractToEnd(text, startDelim) {
+    const start = text.indexOf(startDelim);
+    if (start === -1) return '';
+    return text.slice(start + startDelim.length);
+  }
+
+
+  // ─── Feedback Widget ─────────────────────────────────────
+  function resetFeedbackBar() {
+    const bar = document.getElementById('feedback-bar');
+    if (!bar) return;
+    bar.innerHTML = `<span id="feedback-text">Was this helpful?</span>
+      <button onclick="submitFeedback('up')" style="background:none;border:1px solid var(--navy-light);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:16px;">👍</button>
+      <button onclick="submitFeedback('down')" style="background:none;border:1px solid var(--navy-light);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:16px;">👎</button>`;
+  }
+
+  async function submitFeedback(rating) {
+    const bar = document.getElementById('feedback-bar');
+    const token = localStorage.getItem(SESSION_KEY);
+    try {
+      await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, rating })
+      });
+    } catch (e) { console.error('feedback error:', e); }
+
+    if (rating === 'up') {
+      bar.innerHTML = `<span>Thanks! 🎉</span>
+        <a href="https://sopifyoffice.gumroad.com/l/meeting-notes" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:none;font-weight:600;">Leave a review on Gumroad →</a>`;
+    } else {
+      bar.innerHTML = `<span>Thanks — anything specific we should fix?</span>
+        <input id="feedback-comment-input" type="text" placeholder="Optional..." style="flex:1;min-width:160px;background:var(--navy);border:1px solid var(--navy-light);border-radius:6px;color:var(--text);padding:6px 10px;font-size:13px;" />
+        <button onclick="submitFeedbackComment()" style="background:var(--blue);border:none;border-radius:6px;padding:6px 14px;color:#fff;cursor:pointer;font-size:13px;">Send</button>`;
+    }
+  }
+
+  async function submitFeedbackComment() {
+    const input = document.getElementById('feedback-comment-input');
+    const comment = input ? input.value.trim() : '';
+    const bar = document.getElementById('feedback-bar');
+    const token = localStorage.getItem(SESSION_KEY);
+    if (comment) {
+      try {
+        await fetch('/api/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token, rating: 'down', comment })
+        });
+      } catch (e) { console.error('feedback error:', e); }
+    }
+    bar.innerHTML = '<span>Thanks — noted.</span>';
+  }
+
+  // ─── Helpers ─────────────────────────────────────────────
+  function copySection(elId, btn) {
+    const el = document.getElementById(elId);
+    const text = el.textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+
+
+
+  // ─── Credits System (per account, per tool) ────────────────
+  const CREDITS_KEY_SS   = "sopify_credits_remaining";
+  const FREE_LEFT_KEY_SS = "sopify_free_uses_left";
+  const FREE_USES_MAX    = 20;
+
+  function getStoredCredits() {
+    return parseInt(localStorage.getItem(CREDITS_KEY_SS) || "0");
+  }
+
+  function getStoredFreeUsesLeft() {
+    return parseInt(localStorage.getItem(FREE_LEFT_KEY_SS) ?? String(FREE_USES_MAX));
+  }
+
+  function updateUsageBadge() {
+    const badge = document.getElementById("usage-badge");
+    if (!badge) return;
+    const cr = getStoredCredits();
+    if (cr > 0) {
+      badge.textContent = cr + " credits remaining";
+      badge.style.color = cr <= 10 ? "#ef4444" : cr <= 50 ? "#f59e0b" : "#22c55e";
+    } else {
+      const fl = getStoredFreeUsesLeft();
+      badge.textContent = fl + " of " + FREE_USES_MAX + " free uses remaining";
+      badge.style.color = fl <= 5 ? "#ef4444" : "#8ba3bf";
+    }
+  }
+
+  async function checkCreditsOnLoad() {
+    const token = localStorage.getItem(SESSION_KEY);
+    if (!token) { updateUsageBadge(); return; }
+    try {
+      const res = await fetch("/api/credits-check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token })
+      });
+      const data = await res.json();
+      if (data.success) {
+        localStorage.setItem(CREDITS_KEY_SS, String(data.credits));
+        localStorage.setItem(FREE_LEFT_KEY_SS, String(data.freeUsesLeft));
+      } else if (data.notActivated) {
+        document.getElementById('app').classList.remove('visible');
+        document.getElementById('login-card').style.display = 'none';
+        document.getElementById('activate-card').style.display = 'block';
+        document.getElementById('license-gate').classList.remove('hidden');
+        return;
+      } else if (data.message && data.message.toLowerCase().includes('session')) {
+        logOut();
+      } else if (data.message) {
+        showToast(data.message);
+      }
+    } catch (e) { console.error("credits-check error:", e); }
+    updateUsageBadge();
+  }
+
+  function showUpgradeModal() { document.getElementById("upgrade-modal").style.display = "flex"; }
+  function hideUpgradeModal() { document.getElementById("upgrade-modal").style.display = "none"; }
+  function showTopUpModal()   { document.getElementById("topup-modal").style.display = "flex"; }
+  function hideTopUpModal()   { document.getElementById("topup-modal").style.display = "none"; }
+
+  async function activatePack() {
+    const upgradeVisible = document.getElementById("upgrade-modal").style.display === "flex";
+    const keyInputId   = upgradeVisible ? "pack-key-input"   : "topup-pack-key-input";
+    const promoInputId = upgradeVisible ? "promo-input"       : "topup-promo-input";
+    const errId        = upgradeVisible ? "pack-error-msg"    : "topup-pack-error-msg";
+    const btnId        = upgradeVisible ? "pack-verify-btn"   : "topup-pack-verify-btn";
+
+    const key   = document.getElementById(keyInputId).value.trim();
+    const promo = document.getElementById(promoInputId).value.trim();
+    const errEl = document.getElementById(errId);
+    const token = localStorage.getItem(SESSION_KEY);
+    errEl.style.display = "none";
+    if (!key && !promo) { errEl.textContent = "Enter a pack key or promo code."; errEl.style.display = "block"; return; }
+    if (!token) { errEl.textContent = "Please log in again."; errEl.style.display = "block"; return; }
+    const btn = document.getElementById(btnId);
+    btn.disabled = true; btn.textContent = "Activating...";
+    try {
+      const res = await fetch("/api/credits-add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, packKey: key || undefined, promoCode: promo || undefined })
+      });
+      const data = await res.json();
+      if (data.success) {
+        localStorage.setItem(CREDITS_KEY_SS, String(data.creditsNow));
+        hideTopUpModal();
+        hideUpgradeModal();
+        updateUsageBadge();
+        showToast("✓ " + data.creditsAdded + " credits added! (" + data.packName + ")");
+      } else {
+        errEl.textContent = data.message || "Invalid key. Please try again.";
+        errEl.style.display = "block";
+      }
+    } catch {
+      errEl.textContent = "Connection error. Please try again.";
+      errEl.style.display = "block";
+    } finally { btn.disabled = false; btn.textContent = "Activate"; }
+  }
+  // ─── End Credits System ───────────────────────────────────
+
+</script>
+
+      <button onclick="hideUpgradeModal()" style="margin-top:16px;background:none;border:none;color:#8ba3bf;font-size:12px;cursor:pointer;text-decoration:underline;">Close</button>
+    </div>
+  </div>
+
+
+  <!-- Usage Badge -->
+  <div style="text-align:center;margin-top:10px;padding-bottom:4px;">
+    <span id="usage-badge" style="font-size:12px;font-weight:600;font-family:system-ui,sans-serif;"></span>
+    &nbsp;&nbsp;
+    <button onclick="showTopUpModal()" style="font-size:11px;background:none;border:none;color:#4a9eff;cursor:pointer;font-weight:600;text-decoration:underline;font-family:inherit;">Top up credits</button>
+  </div>
+
+  <!-- Upgrade / Out of Credits Modal -->
+  <div id="upgrade-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.9);align-items:center;justify-content:center;padding:20px;">
+    <div style="background:#1e3451;border:1px solid #2e4f78;border-radius:16px;padding:40px;max-width:480px;width:100%;text-align:center;font-family:system-ui,sans-serif;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#4a9eff;margin-bottom:10px;">SOPify</div>
+      <h2 style="font-size:22px;font-weight:800;color:#fff;margin-bottom:10px;line-height:1.2;">You&rsquo;ve used all your generations</h2>
+      <p style="font-size:14px;color:#8ba3bf;line-height:1.6;margin-bottom:24px;">Top up your credits to keep going. Credits apply to this tool only.</p>
+      <div style="display:grid;gap:10px;margin-bottom:20px;">
+        <a href="https://sopifyoffice.gumroad.com/l/sopify-starter" target="_blank" style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#0d1b2e;border:1px solid #2e4f78;border-radius:10px;text-decoration:none;color:#fff;">
+          <div style="text-align:left;"><div style="font-size:14px;font-weight:700;">Starter Pack</div><div style="font-size:12px;color:#8ba3bf;">100 credits</div></div>
+          <div style="font-size:16px;font-weight:800;color:#4a9eff;">$12.99</div>
+        </a>
+        <a href="https://sopifyoffice.gumroad.com/l/sopify-pro" target="_blank" style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#0d1b2e;border:1px solid #4a9eff;border-radius:10px;text-decoration:none;color:#fff;">
+          <div style="text-align:left;"><div style="font-size:14px;font-weight:700;">Pro Pack <span style="font-size:10px;background:#4a9eff;color:#fff;padding:2px 6px;border-radius:4px;margin-left:4px;">POPULAR</span></div><div style="font-size:12px;color:#8ba3bf;">400 credits</div></div>
+          <div style="font-size:16px;font-weight:800;color:#4a9eff;">$44.99</div>
+        </a>
+        <a href="https://sopifyoffice.gumroad.com/l/sopify-agency" target="_blank" style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#0d1b2e;border:1px solid #2e4f78;border-radius:10px;text-decoration:none;color:#fff;">
+          <div style="text-align:left;"><div style="font-size:14px;font-weight:700;">Agency Pack</div><div style="font-size:12px;color:#8ba3bf;">1,500 credits</div></div>
+          <div style="font-size:16px;font-weight:800;color:#4a9eff;">$149.99</div>
+        </a>
+        <a href="https://sopifyoffice.gumroad.com/l/sopify-monthly" target="_blank" style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#091422;border:1px solid #22c55e55;border-radius:10px;text-decoration:none;color:#fff;">
+          <div style="text-align:left;"><div style="font-size:14px;font-weight:700;">Monthly Refill</div><div style="font-size:12px;color:#8ba3bf;">500 credits/month</div></div>
+          <div style="font-size:16px;font-weight:800;color:#22c55e;">$39.99<span style="font-size:11px;font-weight:500;">/mo</span></div>
+        </a>
+      </div>
+      <div style="padding-top:16px;border-top:1px solid #1e3a5a;">
+        <div style="font-size:12px;color:#8ba3bf;margin-bottom:10px;">Already have a pack key or promo code?</div>
+        <div style="display:flex;gap:8px;margin-bottom:6px;">
+          <input type="text" id="pack-key-input" placeholder="Pack key" style="flex:1;background:#0d1b2e;border:1px solid #2e4f78;border-radius:8px;color:#f0f4f8;font-size:13px;padding:9px 12px;outline:none;font-family:inherit;"/>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <input type="text" id="promo-input" placeholder="Promo code (e.g. LAUNCH50)" style="flex:1;background:#0d1b2e;border:1px solid #2e4f78;border-radius:8px;color:#f0f4f8;font-size:13px;padding:9px 12px;outline:none;font-family:inherit;text-transform:uppercase;"/>
+          <button id="pack-verify-btn" onclick="activatePack()" style="padding:9px 14px;background:#4a9eff;color:#fff;font-size:13px;font-weight:700;border:none;border-radius:8px;cursor:pointer;white-space:nowrap;">Activate</button>
+        </div>
+        <div id="pack-error-msg" style="display:none;color:#ef4444;font-size:12px;text-align:left;"></div>
+      </div>
+      <button onclick="hideUpgradeModal()" style="margin-top:16px;background:none;border:none;color:#8ba3bf;font-size:12px;cursor:pointer;text-decoration:underline;">Close</button>
+    </div>
+  </div>
+
+  <!-- Top Up Modal (accessible anytime via badge) -->
+  <div id="topup-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.9);align-items:center;justify-content:center;padding:20px;">
+    <div style="background:#1e3451;border:1px solid #2e4f78;border-radius:16px;padding:40px;max-width:440px;width:100%;font-family:system-ui,sans-serif;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <div style="font-size:16px;font-weight:800;color:#fff;">Top Up Credits</div>
+        <button onclick="hideTopUpModal()" style="background:none;border:none;color:#8ba3bf;font-size:18px;cursor:pointer;">✕</button>
+      </div>
+      <div style="display:grid;gap:8px;margin-bottom:18px;">
+        <a href="https://sopifyoffice.gumroad.com/l/sopify-starter" target="_blank" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#0d1b2e;border:1px solid #2e4f78;border-radius:10px;text-decoration:none;color:#fff;font-size:14px;">
+          <span>Starter — 100 credits</span><strong style="color:#4a9eff;">$12.99</strong>
+        </a>
+        <a href="https://sopifyoffice.gumroad.com/l/sopify-pro" target="_blank" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#0d1b2e;border:1px solid #4a9eff;border-radius:10px;text-decoration:none;color:#fff;font-size:14px;">
+          <span>Pro — 400 credits ⭐</span><strong style="color:#4a9eff;">$44.99</strong>
+        </a>
+        <a href="https://sopifyoffice.gumroad.com/l/sopify-agency" target="_blank" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#0d1b2e;border:1px solid #2e4f78;border-radius:10px;text-decoration:none;color:#fff;font-size:14px;">
+          <span>Agency — 1,500 credits</span><strong style="color:#4a9eff;">$149.99</strong>
+        </a>
+        <a href="https://sopifyoffice.gumroad.com/l/sopify-monthly" target="_blank" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#091422;border:1px solid #22c55e55;border-radius:10px;text-decoration:none;color:#fff;font-size:14px;">
+          <span>Monthly — 500/mo</span><strong style="color:#22c55e;">$39.99/mo</strong>
+        </a>
+      </div>
+      <div style="font-size:12px;color:#8ba3bf;margin-bottom:10px;font-weight:600;">ENTER PACK KEY OR PROMO CODE</div>
+      <input type="text" id="topup-pack-key-input" placeholder="Pack key from Gumroad" style="width:100%;background:#0d1b2e;border:1px solid #2e4f78;border-radius:8px;color:#f0f4f8;font-size:13px;padding:9px 12px;outline:none;font-family:inherit;margin-bottom:8px;"/>
+      <input type="text" id="topup-promo-input" placeholder="Promo code (e.g. LAUNCH50)" style="width:100%;background:#0d1b2e;border:1px solid #2e4f78;border-radius:8px;color:#f0f4f8;font-size:13px;padding:9px 12px;outline:none;font-family:inherit;margin-bottom:8px;text-transform:uppercase;"/>
+      <button id="topup-pack-verify-btn" onclick="activatePack()" style="width:100%;padding:11px;background:#4a9eff;color:#fff;font-size:14px;font-weight:700;border:none;border-radius:8px;cursor:pointer;">Activate Credits</button>
+      <div id="topup-pack-error-msg" style="display:none;color:#ef4444;font-size:12px;margin-top:8px;"></div>
+    </div>
+  </div>
+
+</body>
+</html>
