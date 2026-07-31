@@ -85,6 +85,44 @@ export function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || '');
 }
 
+// ─── Login brute-force lockout ───
+const MAX_FAILED_ATTEMPTS = 8;
+const LOCKOUT_MINUTES = 15;
+
+// Returns { locked: boolean, minutesLeft?: number }
+export async function checkLoginLock(email) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/auth_attempts?email=eq.${encodeURIComponent(email)}&select=*`, { headers: getHdrs() });
+  const rows = await r.json();
+  const row = rows?.[0];
+  if (!row || !row.locked_until) return { locked: false };
+  const lockedUntil = new Date(row.locked_until);
+  if (lockedUntil <= new Date()) return { locked: false };
+  const minutesLeft = Math.ceil((lockedUntil - new Date()) / 60000);
+  return { locked: true, minutesLeft };
+}
+
+export async function recordFailedLogin(email) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/auth_attempts?email=eq.${encodeURIComponent(email)}&select=*`, { headers: getHdrs() });
+  const rows = await r.json();
+  const row = rows?.[0];
+  const failedCount = (row?.failed_count || 0) + 1;
+  const lockedUntil = failedCount >= MAX_FAILED_ATTEMPTS
+    ? new Date(Date.now() + LOCKOUT_MINUTES * 60000).toISOString()
+    : null;
+
+  await fetch(`${SUPABASE_URL}/rest/v1/auth_attempts`, {
+    method: 'POST',
+    headers: { ...writeHdrs(), Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({ email, failed_count: failedCount, locked_until: lockedUntil, updated_at: new Date().toISOString() }),
+  }).catch(err => console.error('recordFailedLogin error:', err));
+}
+
+export async function clearLoginAttempts(email) {
+  await fetch(`${SUPABASE_URL}/rest/v1/auth_attempts?email=eq.${encodeURIComponent(email)}`, {
+    method: 'DELETE', headers: writeHdrs(),
+  }).catch(err => console.error('clearLoginAttempts error:', err));
+}
+
 // ─── Tool access row (per user, per tool) ───
 export async function getToolAccess(userId, tool) {
   const r = await fetch(

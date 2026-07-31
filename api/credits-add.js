@@ -119,10 +119,16 @@ export default async function handler(req, res) {
 
       // Record this redemption. One-time packs: this row burns the key forever (checked above).
       // Monthly Refill: this row starts the next cooldown window (checked above).
-      await fetch(`${SUPABASE_URL}/rest/v1/redeemed_packs`, {
+      // The unique index on (pack_key) for non-Monthly packs is what actually closes the race —
+      // but only if we check whether this insert won the race before crediting anything.
+      const redeemRes = await fetch(`${SUPABASE_URL}/rest/v1/redeemed_packs`, {
         method: 'POST', headers: { ...writeHdrs(), Prefer: 'return=minimal' },
         body: JSON.stringify({ pack_key: pk, user_id: user.id, tool: TOOL, credits: creditsToAdd, pack_name: packName }),
       });
+      if (!redeemRes.ok) {
+        // Someone else redeemed this exact key in the milliseconds between our check and this insert.
+        return res.status(200).json({ success: false, message: 'This pack key has already been used.' });
+      }
     } else {
       return res.status(400).json({ success: false, message: 'Provide either a pack key or promo code.' });
     }

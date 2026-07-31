@@ -48,6 +48,9 @@ export default async function handler(req, res) {
   if (!notes || !email) {
     return res.status(400).json({ error: 'Missing required fields.' });
   }
+  if (notes.length > 20000 || (context && context.length > 5000)) {
+    return res.status(400).json({ error: 'Input is too long. Please shorten your notes.' });
+  }
 
   // ── Auth + credit gate. This is the actual paywall — everything else is UI convenience. ──
   const user = await getUserFromToken(token);

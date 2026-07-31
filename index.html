@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
   <title>SOPify — AI Meeting Notes → Action Plan</title>
   <meta name="description" content="Paste your raw meeting notes or transcript. Our AI pulls out the summary, key decisions, action items with owners, and open questions. Ready in 60 seconds." />
   <meta property="og:type" content="website" />
@@ -14,6 +15,8 @@
   <meta name="twitter:title" content="AI Meeting Notes → Action Plan — SOPify" />
   <meta name="twitter:description" content="Turn meeting notes into an action plan. Paste your notes → get a summary, decisions, action items with owners, and open questions in 60 seconds." />
   <meta name="twitter:image" content="https://sopify-meeting-notes.vercel.app/og-image.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -39,7 +42,7 @@
     html { scroll-behavior: smooth; }
 
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--navy);
       color: var(--white);
       min-height: 100vh;
@@ -91,7 +94,7 @@
     }
 
     .gate-logo-text {
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       font-size: 24px;
       font-weight: 700;
       color: var(--white);
@@ -99,7 +102,7 @@
     }
 
     .gate-card h2 {
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       font-size: 22px;
       font-weight: 600;
       margin-bottom: 8px;
@@ -119,7 +122,7 @@
       padding: 14px 16px;
       color: var(--white);
       font-size: 14px;
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       letter-spacing: 0.5px;
       outline: none;
       transition: border-color 0.2s;
@@ -146,7 +149,7 @@
       padding: 14px 20px;
       font-size: 15px;
       font-weight: 600;
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       cursor: pointer;
       transition: background 0.2s, transform 0.1s;
     }
@@ -205,7 +208,7 @@
     }
 
     .logo-name {
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       font-size: 20px;
       font-weight: 700;
       color: var(--white);
@@ -235,7 +238,7 @@
       color: var(--muted);
       font-size: 13px;
       cursor: pointer;
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       transition: color 0.2s;
     }
 
@@ -256,7 +259,7 @@
     }
 
     .hero h1 {
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       font-size: 36px;
       font-weight: 700;
       letter-spacing: -0.5px;
@@ -306,7 +309,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       color: var(--white);
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       font-size: 14px;
       padding: 14px 16px;
       outline: none;
@@ -336,7 +339,7 @@
       padding: 14px 32px;
       font-size: 15px;
       font-weight: 600;
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       cursor: pointer;
       white-space: nowrap;
       display: flex;
@@ -431,7 +434,7 @@
       color: var(--blue);
       font-size: 12px;
       font-weight: 600;
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       padding: 5px 12px;
       cursor: pointer;
       transition: background 0.2s;
@@ -445,7 +448,7 @@
     }
 
     .output-card-body pre {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       font-size: 14px;
       line-height: 1.75;
       color: var(--off-white);
@@ -462,7 +465,7 @@
     }
 
     .ats-badge {
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       font-size: 48px;
       font-weight: 700;
       line-height: 1;
@@ -567,25 +570,27 @@
       position: relative;
     }
 
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
+    /* Grid texture folded directly into the background (no pseudo-element,
+       no mask-image) — avoids compositing glitches some browsers show when
+       mask-image is combined with fixed-position full-viewport layers. */
+    body {
       background-image:
-        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
-      background-size: 64px 64px;
-      -webkit-mask-image: radial-gradient(ellipse 1000px 600px at 50% 0%, black, transparent 70%);
-      mask-image: radial-gradient(ellipse 1000px 600px at 50% 0%, black, transparent 70%);
-      z-index: 0;
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px),
+        radial-gradient(ellipse 900px 500px at 15% -10%, rgba(74,158,255,0.10), transparent 60%),
+        radial-gradient(ellipse 700px 500px at 100% 10%, rgba(15,110,86,0.08), transparent 60%),
+        linear-gradient(var(--navy), var(--navy));
+      background-size: 64px 64px, 64px 64px, cover, cover, cover;
+      background-attachment: fixed;
     }
 
-    header, main, footer, #license-gate { position: relative; z-index: 1; }
+    /* #license-gate intentionally excluded here — it needs its own
+       position:fixed + z-index:1000 (set earlier) to work as a full-screen
+       overlay. Overriding that to position:relative breaks its layout. */
+    header, main, footer { position: relative; z-index: 1; }
 
     header {
-      backdrop-filter: blur(10px);
-      background: rgba(34, 54, 88, 0.75);
+      background: rgba(34, 54, 88, 0.92);
       box-shadow: 0 1px 0 rgba(255,255,255,0.04), 0 8px 24px rgba(0,0,0,0.25);
     }
 
@@ -628,7 +633,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 1.6px;
@@ -688,15 +693,71 @@
       font-size: 13px;
       color: var(--muted);
     }
-    #progress-pct { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: var(--blue); }
+    #progress-pct { font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-weight: 700; color: var(--blue); }
 
     @media (prefers-reduced-motion: reduce) {
       .progress-fill { animation: none; }
     }
 
-    @media (max-width: 768px) {
-      .hero h1 { font-size: 28px; }
+    /* ─── Modals (upgrade / top-up) ─── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 9999;
+      background: rgba(5, 10, 18, 0.88);
+      backdrop-filter: blur(6px);
+      align-items: center; justify-content: center; padding: 20px;
     }
+    .modal-card {
+      background: var(--navy-mid);
+      border: 1px solid rgba(74,158,255,0.18);
+      border-radius: 16px;
+      padding: 36px;
+      max-width: 460px;
+      width: 100%;
+      position: relative;
+      box-shadow: var(--shadow-card), var(--glow);
+      font-family: 'Inter', sans-serif;
+    }
+    .modal-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 18px; right: 18px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    }
+    .modal-eyebrow {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--blue); margin-bottom: 10px;
+    }
+    .modal-title { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 8px; line-height: 1.25; }
+    .modal-sub { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 24px; }
+    .pack-option {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 18px; background: #0d1b2e; border: 1px solid var(--border);
+      border-radius: 10px; text-decoration: none; color: #fff;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .pack-option:hover { transform: translateY(-1px); border-color: var(--blue); box-shadow: 0 8px 20px rgba(74,158,255,0.18); }
+    .pack-option.featured { border-color: var(--blue); box-shadow: 0 0 0 1px rgba(74,158,255,0.25); }
+    .pack-option.subscription { background: #091422; border-color: rgba(34,197,94,0.35); }
+    .pack-name { font-size: 14px; font-weight: 700; }
+    .pack-credits { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .pack-price { font-size: 16px; font-weight: 800; color: var(--blue); }
+    .pack-price.green { color: var(--green); }
+    .popular-tag { font-size: 10px; font-weight: 700; background: var(--blue); color: #fff; padding: 2px 7px; border-radius: 4px; margin-left: 6px; }
+    .modal-input {
+      width: 100%; background: #0d1b2e; border: 1px solid var(--border); border-radius: 8px;
+      color: var(--text); font-size: 13px; padding: 10px 14px; outline: none;
+      font-family: inherit; margin-bottom: 8px; transition: border-color 0.15s ease;
+    }
+    .modal-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-glow); }
+    .modal-btn {
+      background: linear-gradient(135deg, var(--blue), var(--blue-dim)); color: #fff;
+      font-size: 14px; font-weight: 700; border: none; border-radius: 8px; padding: 11px 16px;
+      cursor: pointer; box-shadow: 0 6px 18px rgba(74,158,255,0.35), 0 1px 0 rgba(255,255,255,0.25) inset;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .modal-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(74,158,255,0.45), 0 1px 0 rgba(255,255,255,0.3) inset; }
+
 
   </style>
 </head>
@@ -1353,69 +1414,69 @@
   </div>
 
   <!-- Upgrade / Out of Credits Modal -->
-  <div id="upgrade-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.9);align-items:center;justify-content:center;padding:20px;">
-    <div style="background:#1e3451;border:1px solid #2e4f78;border-radius:16px;padding:40px;max-width:480px;width:100%;text-align:center;font-family:system-ui,sans-serif;">
-      <div style="font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#4a9eff;margin-bottom:10px;">SOPify</div>
-      <h2 style="font-size:22px;font-weight:800;color:#fff;margin-bottom:10px;line-height:1.2;">You&rsquo;ve used all your generations</h2>
-      <p style="font-size:14px;color:#8ba3bf;line-height:1.6;margin-bottom:24px;">Top up your credits to keep going. Credits apply to this tool only.</p>
+  <div id="upgrade-modal" class="modal-overlay">
+    <div class="modal-card" style="text-align:center;">
+      <div class="modal-eyebrow">SOPify</div>
+      <div class="modal-title">You&rsquo;ve used all your generations</div>
+      <div class="modal-sub">Top up your credits to keep going. Credits apply to this tool only.</div>
       <div style="display:grid;gap:10px;margin-bottom:20px;">
-        <a href="https://sopifyoffice.gumroad.com/l/sopify-starter" target="_blank" style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#0d1b2e;border:1px solid #2e4f78;border-radius:10px;text-decoration:none;color:#fff;">
-          <div style="text-align:left;"><div style="font-size:14px;font-weight:700;">Starter Pack</div><div style="font-size:12px;color:#8ba3bf;">100 credits</div></div>
-          <div style="font-size:16px;font-weight:800;color:#4a9eff;">$12.99</div>
+        <a href="https://sopifyoffice.gumroad.com/l/sopify-starter" target="_blank" class="pack-option">
+          <div style="text-align:left;"><div class="pack-name">Starter Pack</div><div class="pack-credits">100 credits</div></div>
+          <div class="pack-price">$12.99</div>
         </a>
-        <a href="https://sopifyoffice.gumroad.com/l/sopify-pro" target="_blank" style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#0d1b2e;border:1px solid #4a9eff;border-radius:10px;text-decoration:none;color:#fff;">
-          <div style="text-align:left;"><div style="font-size:14px;font-weight:700;">Pro Pack <span style="font-size:10px;background:#4a9eff;color:#fff;padding:2px 6px;border-radius:4px;margin-left:4px;">POPULAR</span></div><div style="font-size:12px;color:#8ba3bf;">400 credits</div></div>
-          <div style="font-size:16px;font-weight:800;color:#4a9eff;">$44.99</div>
+        <a href="https://sopifyoffice.gumroad.com/l/sopify-pro" target="_blank" class="pack-option featured">
+          <div style="text-align:left;"><div class="pack-name">Pro Pack <span class="popular-tag">POPULAR</span></div><div class="pack-credits">400 credits</div></div>
+          <div class="pack-price">$44.99</div>
         </a>
-        <a href="https://sopifyoffice.gumroad.com/l/sopify-agency" target="_blank" style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#0d1b2e;border:1px solid #2e4f78;border-radius:10px;text-decoration:none;color:#fff;">
-          <div style="text-align:left;"><div style="font-size:14px;font-weight:700;">Agency Pack</div><div style="font-size:12px;color:#8ba3bf;">1,500 credits</div></div>
-          <div style="font-size:16px;font-weight:800;color:#4a9eff;">$149.99</div>
+        <a href="https://sopifyoffice.gumroad.com/l/sopify-agency" target="_blank" class="pack-option">
+          <div style="text-align:left;"><div class="pack-name">Agency Pack</div><div class="pack-credits">1,500 credits</div></div>
+          <div class="pack-price">$149.99</div>
         </a>
-        <a href="https://sopifyoffice.gumroad.com/l/sopify-monthly" target="_blank" style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#091422;border:1px solid #22c55e55;border-radius:10px;text-decoration:none;color:#fff;">
-          <div style="text-align:left;"><div style="font-size:14px;font-weight:700;">Monthly Refill</div><div style="font-size:12px;color:#8ba3bf;">500 credits/month</div></div>
-          <div style="font-size:16px;font-weight:800;color:#22c55e;">$39.99<span style="font-size:11px;font-weight:500;">/mo</span></div>
+        <a href="https://sopifyoffice.gumroad.com/l/sopify-monthly" target="_blank" class="pack-option subscription">
+          <div style="text-align:left;"><div class="pack-name">Monthly Refill</div><div class="pack-credits">500 credits/month</div></div>
+          <div class="pack-price green">$39.99<span style="font-size:11px;font-weight:500;">/mo</span></div>
         </a>
       </div>
-      <div style="padding-top:16px;border-top:1px solid #1e3a5a;">
-        <div style="font-size:12px;color:#8ba3bf;margin-bottom:10px;">Already have a pack key or promo code?</div>
+      <div style="padding-top:16px;border-top:1px solid var(--border);">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Already have a pack key or promo code?</div>
         <div style="display:flex;gap:8px;margin-bottom:6px;">
-          <input type="text" id="pack-key-input" placeholder="Pack key" style="flex:1;background:#0d1b2e;border:1px solid #2e4f78;border-radius:8px;color:#f0f4f8;font-size:13px;padding:9px 12px;outline:none;font-family:inherit;"/>
+          <input type="text" id="pack-key-input" placeholder="Pack key" class="modal-input" style="flex:1;margin-bottom:0;"/>
         </div>
         <div style="display:flex;gap:8px;margin-bottom:8px;">
-          <input type="text" id="promo-input" placeholder="Promo code (e.g. LAUNCH50)" style="flex:1;background:#0d1b2e;border:1px solid #2e4f78;border-radius:8px;color:#f0f4f8;font-size:13px;padding:9px 12px;outline:none;font-family:inherit;text-transform:uppercase;"/>
-          <button id="pack-verify-btn" onclick="activatePack()" style="padding:9px 14px;background:#4a9eff;color:#fff;font-size:13px;font-weight:700;border:none;border-radius:8px;cursor:pointer;white-space:nowrap;">Activate</button>
+          <input type="text" id="promo-input" placeholder="Promo code (e.g. LAUNCH50)" class="modal-input" style="flex:1;margin-bottom:0;text-transform:uppercase;"/>
+          <button id="pack-verify-btn" onclick="activatePack()" class="modal-btn" style="padding:9px 14px;font-size:13px;white-space:nowrap;">Activate</button>
         </div>
         <div id="pack-error-msg" style="display:none;color:#ef4444;font-size:12px;text-align:left;"></div>
       </div>
-      <button onclick="hideUpgradeModal()" style="margin-top:16px;background:none;border:none;color:#8ba3bf;font-size:12px;cursor:pointer;text-decoration:underline;">Close</button>
+      <button onclick="hideUpgradeModal()" style="margin-top:16px;background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline;">Close</button>
     </div>
   </div>
 
   <!-- Top Up Modal (accessible anytime via badge) -->
-  <div id="topup-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.9);align-items:center;justify-content:center;padding:20px;">
-    <div style="background:#1e3451;border:1px solid #2e4f78;border-radius:16px;padding:40px;max-width:440px;width:100%;font-family:system-ui,sans-serif;">
+  <div id="topup-modal" class="modal-overlay">
+    <div class="modal-card" style="max-width:440px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
-        <div style="font-size:16px;font-weight:800;color:#fff;">Top Up Credits</div>
-        <button onclick="hideTopUpModal()" style="background:none;border:none;color:#8ba3bf;font-size:18px;cursor:pointer;">✕</button>
+        <div class="modal-title" style="margin-bottom:0;font-size:18px;">Top Up Credits</div>
+        <button onclick="hideTopUpModal()" style="background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;">✕</button>
       </div>
       <div style="display:grid;gap:8px;margin-bottom:18px;">
-        <a href="https://sopifyoffice.gumroad.com/l/sopify-starter" target="_blank" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#0d1b2e;border:1px solid #2e4f78;border-radius:10px;text-decoration:none;color:#fff;font-size:14px;">
-          <span>Starter — 100 credits</span><strong style="color:#4a9eff;">$12.99</strong>
+        <a href="https://sopifyoffice.gumroad.com/l/sopify-starter" target="_blank" class="pack-option" style="padding:12px 16px;font-size:14px;">
+          <span>Starter — 100 credits</span><strong style="color:var(--blue);">$12.99</strong>
         </a>
-        <a href="https://sopifyoffice.gumroad.com/l/sopify-pro" target="_blank" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#0d1b2e;border:1px solid #4a9eff;border-radius:10px;text-decoration:none;color:#fff;font-size:14px;">
-          <span>Pro — 400 credits ⭐</span><strong style="color:#4a9eff;">$44.99</strong>
+        <a href="https://sopifyoffice.gumroad.com/l/sopify-pro" target="_blank" class="pack-option featured" style="padding:12px 16px;font-size:14px;">
+          <span>Pro — 400 credits ⭐</span><strong style="color:var(--blue);">$44.99</strong>
         </a>
-        <a href="https://sopifyoffice.gumroad.com/l/sopify-agency" target="_blank" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#0d1b2e;border:1px solid #2e4f78;border-radius:10px;text-decoration:none;color:#fff;font-size:14px;">
-          <span>Agency — 1,500 credits</span><strong style="color:#4a9eff;">$149.99</strong>
+        <a href="https://sopifyoffice.gumroad.com/l/sopify-agency" target="_blank" class="pack-option" style="padding:12px 16px;font-size:14px;">
+          <span>Agency — 1,500 credits</span><strong style="color:var(--blue);">$149.99</strong>
         </a>
-        <a href="https://sopifyoffice.gumroad.com/l/sopify-monthly" target="_blank" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#091422;border:1px solid #22c55e55;border-radius:10px;text-decoration:none;color:#fff;font-size:14px;">
-          <span>Monthly — 500/mo</span><strong style="color:#22c55e;">$39.99/mo</strong>
+        <a href="https://sopifyoffice.gumroad.com/l/sopify-monthly" target="_blank" class="pack-option subscription" style="padding:12px 16px;font-size:14px;">
+          <span>Monthly — 500/mo</span><strong style="color:var(--green);">$39.99/mo</strong>
         </a>
       </div>
-      <div style="font-size:12px;color:#8ba3bf;margin-bottom:10px;font-weight:600;">ENTER PACK KEY OR PROMO CODE</div>
-      <input type="text" id="topup-pack-key-input" placeholder="Pack key from Gumroad" style="width:100%;background:#0d1b2e;border:1px solid #2e4f78;border-radius:8px;color:#f0f4f8;font-size:13px;padding:9px 12px;outline:none;font-family:inherit;margin-bottom:8px;"/>
-      <input type="text" id="topup-promo-input" placeholder="Promo code (e.g. LAUNCH50)" style="width:100%;background:#0d1b2e;border:1px solid #2e4f78;border-radius:8px;color:#f0f4f8;font-size:13px;padding:9px 12px;outline:none;font-family:inherit;margin-bottom:8px;text-transform:uppercase;"/>
-      <button id="topup-pack-verify-btn" onclick="activatePack()" style="width:100%;padding:11px;background:#4a9eff;color:#fff;font-size:14px;font-weight:700;border:none;border-radius:8px;cursor:pointer;">Activate Credits</button>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;font-weight:600;">ENTER PACK KEY OR PROMO CODE</div>
+      <input type="text" id="topup-pack-key-input" placeholder="Pack key from Gumroad" class="modal-input"/>
+      <input type="text" id="topup-promo-input" placeholder="Promo code (e.g. LAUNCH50)" class="modal-input" style="text-transform:uppercase;"/>
+      <button id="topup-pack-verify-btn" onclick="activatePack()" class="modal-btn" style="width:100%;padding:11px;">Activate Credits</button>
       <div id="topup-pack-error-msg" style="display:none;color:#ef4444;font-size:12px;margin-top:8px;"></div>
     </div>
   </div>

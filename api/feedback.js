@@ -13,11 +13,13 @@ export default async function handler(req, res) {
 
   try {
     const user = await getUserFromToken(token);
+    if (!user) return res.status(401).json({ success: false, message: 'Session expired.' });
+
     await fetch(`${SUPABASE_URL}/rest/v1/feedback`, {
       method: 'POST',
       headers: { ...writeHdrs(), Prefer: 'return=minimal' },
       body: JSON.stringify({
-        user_id: user?.id || null,
+        user_id: user.id,
         tool: TOOL,
         rating,
         comment: comment ? String(comment).slice(0, 1000) : null,
